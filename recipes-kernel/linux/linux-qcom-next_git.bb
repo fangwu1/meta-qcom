@@ -36,6 +36,10 @@ SRC_URI += " \
     file://configs/bsp-additions.cfg \
 "
 
+SRC_URI += " \
+    file://0001-scsi-ufs-core-Always-update-PM-QoS-vote-in-ufshcd_se.patch \
+"
+
 # To build tip of qcom-next branch set preferred
 # virtual/kernel provider to 'linux-qcom-next-upstream'
 BBCLASSEXTEND = "devupstream:target"

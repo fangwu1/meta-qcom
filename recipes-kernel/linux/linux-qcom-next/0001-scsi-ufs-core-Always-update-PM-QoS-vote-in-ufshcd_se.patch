@@ -1,0 +1,40 @@
+From 81070545ad35a85346ef5c3b0d87a96224de6159 Mon Sep 17 00:00:00 2001
+From: Manish Pandey <manish.pandey@oss.qualcomm.com>
+Date: Mon, 30 Nov 2026 13:02:42 +0530
+Subject: [PATCH 1/1] scsi: ufs: core: Always update PM QoS vote in
+ ufshcd_setup_clocks()
+
+ufshcd_setup_clocks() currently skips ufshcd_pm_qos_update() when
+clock scaling is supported, leaving the vote update to the devfreq
+clock-scaling path instead. That path only runs on frequency changes,
+so it never fires when clocks are fully gated or ungated, and the
+PM QoS vote is left stale across those transitions on clock-scaling
+capable hosts.
+
+Call ufshcd_pm_qos_update() unconditionally in ufshcd_setup_clocks()
+so the vote tracks the actual clock-gating state on all platforms.
+
+Upstream-Status: Submitted [qualcomm-linux/kernel]
+Change-Id: Iea719decb6c3c222ddefa4eb0018506ba4fc4abf
+Signed-off-by: Manish Pandey <manish.pandey@oss.qualcomm.com>
+---
+ drivers/ufs/core/ufshcd.c | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/drivers/ufs/core/ufshcd.c b/drivers/ufs/core/ufshcd.c
+index 00a7637a1487..282db79f7b87 100644
+--- a/drivers/ufs/core/ufshcd.c
++++ b/drivers/ufs/core/ufshcd.c
+@@ -9964,8 +9964,7 @@ static int ufshcd_setup_clocks(struct ufs_hba *hba, bool on)
+ 	if (ret)
+ 		return ret;
+ 
+-	if (!ufshcd_is_clkscaling_supported(hba))
+-		ufshcd_pm_qos_update(hba, on);
++	ufshcd_pm_qos_update(hba, on);
+ out:
+ 	if (ret) {
+ 		list_for_each_entry(clki, head, list) {
+-- 
+2.34.1
+
